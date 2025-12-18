@@ -1,0 +1,118 @@
+-- ADVANCED X8 LUCK GUI (VISUAL ONLY)
+-- Rainbow | Glow | Sound | Toggle | Keybind
+-- DOES NOT change real Blox Fruits luck
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+-- ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "AdvancedLuckGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Button
+local btn = Instance.new("TextButton")
+btn.Parent = gui
+btn.Size = UDim2.new(0, 230, 0, 70)
+btn.Position = UDim2.new(0.38, 0, 0.78, 0)
+btn.Text = "🍀 X8 LUCK andzthu1thegioi: OFF"
+btn.Font = Enum.Font.GothamBold
+btn.TextSize = 24
+btn.TextColor3 = Color3.new(1,1,1)
+btn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+btn.BorderSizePixel = 0
+btn.AutoButtonColor = false
+btn.Active = true
+btn.Draggable = true
+
+-- Corner
+local corner = Instance.new("UICorner", btn)
+corner.CornerRadius = UDim.new(0, 18)
+
+-- Glow stroke
+local stroke = Instance.new("UIStroke", btn)
+stroke.Thickness = 3
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Active text
+local activeText = Instance.new("TextLabel")
+activeText.Parent = gui
+activeText.Size = UDim2.new(1, 0, 0, 90)
+activeText.Position = UDim2.new(0, 0, 0.12, 0)
+activeText.BackgroundTransparency = 1
+activeText.Text = "🍀 LUCK ACTIVE 🍀"
+activeText.Font = Enum.Font.GothamBlack
+activeText.TextSize = 42
+activeText.TextStrokeTransparency = 0.25
+activeText.Visible = false
+activeText.TextTransparency = 1
+
+-- Sound
+local sound = Instance.new("Sound", btn)
+sound.SoundId = "rbxassetid://9118823101"
+sound.Volume = 1
+
+-- State
+local active = false
+local hue = 0
+
+-- Rainbow effect
+RunService.RenderStepped:Connect(function()
+	hue = (hue + 0.008) % 1
+	local color = Color3.fromHSV(hue, 1, 1)
+	btn.BackgroundColor3 = color
+	stroke.Color = color
+	activeText.TextColor3 = color
+end)
+
+-- Show text animation
+local function showText()
+	activeText.Visible = true
+	TweenService:Create(
+		activeText,
+		TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{TextTransparency = 0}
+	):Play()
+end
+
+-- Hide text animation
+local function hideText()
+	local tween = TweenService:Create(
+		activeText,
+		TweenInfo.new(0.3, Enum.EasingStyle.Quad),
+		{TextTransparency = 1}
+	)
+	tween:Play()
+	tween.Completed:Wait()
+	activeText.Visible = false
+end
+
+-- Toggle luck (visual)
+local function toggleLuck()
+	active = active
+	sound:Play()
+
+	if active then
+		btn.Text = "🍀 X8 LUCK : ON"
+		showText()
+	else
+		btn.Text = "🍀 X8 LUCK : OFF"
+		hideText()
+	end
+end
+
+-- Button click
+btn.MouseButton1Click:Connect(toggleLuck)
+
+-- Keybind: Right Control
+UIS.InputBegan:Connect(function(input, gpe)
+	if gpe then return end
+	if input.KeyCode == Enum.KeyCode.RightControl then
+		toggleLuck()
+	end
+end)
